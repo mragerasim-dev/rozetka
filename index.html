@@ -29,23 +29,42 @@
   @keyframes pop{from{transform:scale(.5);opacity:0}}
   @keyframes run{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
   @media (prefers-reduced-motion:reduce){#splash img,#bar i{animation:none}}
+  /* повідомлення «Встановити додаток» */
+  #inst{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:20;width:min(560px,calc(100% - 24px));
+        background:#fff;color:#18211c;border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.25);padding:14px 14px 14px 16px;display:flex;gap:14px;align-items:center;
+        transition:transform .45s cubic-bezier(.2,1,.3,1)}
+  #inst.show{transform:translate(-50%,0)}
+  #inst img{width:46px;height:46px;border-radius:12px;flex:none}
+  #inst .t{flex:1;min-width:0}
+  #inst b{display:block;font-size:15px}
+  #inst span{display:block;font-size:13px;color:#56625b;margin-top:2px;line-height:1.4}
+  #inst .go{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:#00a046;color:#fff;cursor:pointer;flex:none}
+  #inst .go:hover{background:#008c3d}
+  #inst .x{font:inherit;font-size:20px;line-height:1;border:0;background:none;color:#8a958f;cursor:pointer;padding:6px;flex:none}
+  @media (prefers-reduced-motion:reduce){#inst{transition:none}}
 </style>
 </head>
 <body>
 <div id="splash">
   <img src="icon-512.png" alt="">
   <h1>Картки Rozetka</h1>
-  <p>Аналітика · залишки · сигнали</p>
+  <p>Характеристики товарів для Price Creator</p>
   <div id="bar"><i></i></div>
   <div id="msg"></div>
 </div>
 <iframe id="f" title="Картки Rozetka" allow="clipboard-write; fullscreen" allowfullscreen></iframe>
+<div id="inst" role="dialog" aria-live="polite" aria-label="Встановити додаток">
+  <img src="icon-192.png" alt="">
+  <div class="t"><b>Встановіть «Картки» як додаток</b><span id="instText">Окреме вікно та іконка на робочому столі — без браузера.</span></div>
+  <button class="go" id="instGo">Встановити</button>
+  <button class="x" id="instX" title="Не зараз" aria-label="Закрити">×</button>
+</div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 {
   // ▼▼▼ Вставте сюди адресу веб-застосунку Apps Script (закінчується на /exec) ▼▼▼
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbydEvewOUuy3bLzvQpvWJOI5uM_gotmoD8UKRcCYhvqJXqPWF_eXqM39xMMXC-GjoKS/exec';
+  const APP_URL = 'ВСТАВТЕ_АДРЕСУ_ВЕБ_ЗАСТОСУНКУ';
   // ▲▲▲
 
   const f = document.getElementById('f'), splash = document.getElementById('splash'), msg = document.getElementById('msg');
@@ -66,6 +85,42 @@
     setTimeout(() => { if (!loaded) show('Завантаження триває довше, ніж зазвичай…<br><button onclick="location.reload()">Перезавантажити</button>'); }, 20000);
   }
   window.addEventListener('online', () => { if (!f.src) location.reload(); });
+
+  // ---- Повідомлення «Встановити додаток» ----
+  (function () {
+    const box = document.getElementById('inst'), go = document.getElementById('instGo'), x = document.getElementById('instX'), txt = document.getElementById('instText');
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const inTelegram = !!(tg && tg.initData);
+    let snoozed = false;
+    try { snoozed = Date.now() < Number(localStorage.getItem('kr_install_snooze') || 0); } catch (e) {}
+    if (standalone || inTelegram || snoozed) return;
+    const show = () => setTimeout(() => box.classList.add('show'), 1500);
+    const hide = () => box.classList.remove('show');
+    x.onclick = () => { hide(); try { localStorage.setItem('kr_install_snooze', String(Date.now() + 3 * 864e5)); } catch (e) {} };
+
+    // Chrome, Edge, Android: справжня кнопка встановлення
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e;
+      go.style.display = ''; show();
+    });
+    go.onclick = async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (e) {}
+      deferred = null; hide();
+    };
+    window.addEventListener('appinstalled', hide);
+
+    // iPhone / iPad (Safari): автоматичного встановлення немає — показуємо підказку
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) {
+      go.style.display = 'none';
+      txt.innerHTML = 'Натисніть <b style="display:inline">«Поділитися»</b> ⬆︎ внизу Safari, потім <b style="display:inline">«На початковий екран»</b>.';
+      show();
+    }
+  })();
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

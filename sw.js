@@ -2,7 +2,7 @@
 // Зберігає лише оболонку (заставку й значки), щоб додаток запускався швидко.
 // Дані з Apps Script не кешуються — завжди свіжі з інтернету.
 // Щоб примусово оновити оболонку на всіх пристроях, змініть номер версії.
-const VERSION = 'cards-shell-v1';
+const VERSION = 'cards-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
