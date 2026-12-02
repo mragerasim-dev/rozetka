@@ -1,0 +1,29 @@
+{
+  "name": "Картки Rozetka — характеристики товарів",
+  "short_name": "Картки",
+  "description": "Заповнення характеристик товарів для Price Creator",
+  "lang": "uk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b7a40",
+  "theme_color": "#0b7a40",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
